@@ -1,0 +1,160 @@
+@model AIRecommendationSystem.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<div style="padding:3rem 0;">
+    <div class="container">
+        <!-- Header -->
+        <div class="reveal" style="display:flex;align-items:center;gap:1.5rem;margin-bottom:3rem;flex-wrap:wrap;">
+            <div style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:#fff;flex-shrink:0;">
+                @Model.User.Name[0].ToString().ToUpper()
+            </div>
+            <div>
+                <h2 style="font-weight:800;margin:0;">Welcome back, @Model.User.Name! 👋</h2>
+                <p style="color:var(--text-muted);margin:0;">@Model.User.Email · Member since @Model.User.CreatedAt.ToString("MMMM yyyy")</p>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row g-3 reveal" style="margin-bottom:3rem;">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-value">@Model.Orders.Count</div>
+                    <div class="stat-label"><i class="fa-solid fa-box me-1"></i>Total Orders</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-value">$@Model.Orders.Sum(o => o.TotalAmount).ToString("F0")</div>
+                    <div class="stat-label"><i class="fa-solid fa-dollar-sign me-1"></i>Total Spent</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-value">@Model.Wishlist.Count</div>
+                    <div class="stat-label"><i class="fa-solid fa-heart me-1"></i>Wishlist Items</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-value">@Model.RecentlyViewed.Count</div>
+                    <div class="stat-label"><i class="fa-solid fa-eye me-1"></i>Recently Viewed</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Order History -->
+            <div class="col-lg-8">
+                <div class="glass-card reveal" style="padding:1.5rem;">
+                    <h5 style="font-weight:700;margin-bottom:1.5rem;"><i class="fa-solid fa-clock-rotate-left me-2 text-accent"></i>Order History</h5>
+                    @if (!Model.Orders.Any())
+                    {
+                        <div style="text-align:center;padding:2rem;color:var(--text-muted);">
+                            <i class="fa-solid fa-box-open" style="font-size:2.5rem;opacity:0.3;display:block;margin-bottom:0.75rem;"></i>
+                            <p>No orders yet. <a href="/Product">Start shopping!</a></p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="overflow-x:auto;">
+                            <table class="neo-table">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Date</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.Orders)
+                                    {
+                                        <tr>
+                                            <td><span style="color:var(--accent);font-weight:700;">#@order.OrderID</span></td>
+                                            <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                                            <td>@order.Items.Count item(s)</td>
+                                            <td style="font-weight:700;">$@order.TotalAmount.ToString("F2")</td>
+                                            <td>
+                                                <span class="status-badge status-@order.Status.ToLower()">@order.Status</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Wishlist -->
+            <div class="col-lg-4">
+                <div class="glass-card reveal" style="padding:1.5rem;">
+                    <h5 style="font-weight:700;margin-bottom:1.5rem;"><i class="fa-solid fa-heart me-2" style="color:#ef4444;"></i>Wishlist</h5>
+                    @if (!Model.Wishlist.Any())
+                    {
+                        <p style="color:var(--text-muted);font-size:0.9rem;">No items in wishlist yet.</p>
+                    }
+                    else
+                    {
+                        @foreach (var p in Model.Wishlist.Take(5))
+                        {
+                            <div style="display:flex;gap:0.75rem;align-items:center;padding:0.5rem 0;border-bottom:1px solid var(--border-color);">
+                                <img src="@(p.ImageURL ?? "https://via.placeholder.com/50/1a1040/6366f1?text=P")"
+                                     style="width:45px;height:45px;border-radius:8px;object-fit:cover;"
+                                     onerror="this.src='https://via.placeholder.com/50/1a1040/6366f1?text=P'" />
+                                <div style="flex:1;min-width:0;">
+                                    <a href="/Product/Detail/@p.ProductID" style="font-size:0.85rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;">@p.Name</a>
+                                    <div style="color:var(--accent);font-weight:700;font-size:0.85rem;">$@p.FinalPrice.ToString("F2")</div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Recommendations -->
+        @if (Model.Recommended.Any())
+        {
+            <div style="margin-top:3rem;">
+                <div class="reveal">
+                    <span style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);border-radius:50px;padding:0.3rem 0.8rem;font-size:0.8rem;color:var(--accent);margin-bottom:0.75rem;">
+                        <i class="fa-solid fa-brain"></i> AI Powered
+                    </span>
+                    <h4 class="section-title">Recommended for You</h4>
+                    <div class="section-divider"></div>
+                </div>
+                <div class="row g-4">
+                    @foreach (var p in Model.Recommended)
+                    {
+                        <div class="col-6 col-md-4 col-lg-2 reveal">
+                            @await Html.PartialAsync("_ProductCard", p)
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <!-- Recently Viewed -->
+        @if (Model.RecentlyViewed.Any())
+        {
+            <div style="margin-top:3rem;">
+                <div class="reveal">
+                    <h4 class="section-title"><i class="fa-solid fa-eye me-2 text-accent"></i>Recently Viewed</h4>
+                    <div class="section-divider"></div>
+                </div>
+                <div class="row g-4">
+                    @foreach (var p in Model.RecentlyViewed)
+                    {
+                        <div class="col-6 col-md-4 col-lg-2 reveal">
+                            @await Html.PartialAsync("_ProductCard", p)
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>

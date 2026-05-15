@@ -1,0 +1,81 @@
+@model List<AIRecommendationSystem.Models.Order>
+@{
+    ViewData["Title"] = "Manage Orders";
+}
+
+<div style="padding:3rem 0;">
+    <div class="container">
+        <div class="reveal" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <h2 style="font-weight:800;margin:0;"><i class="fa-solid fa-receipt me-2 text-accent"></i>Orders</h2>
+                <p style="color:var(--text-muted);margin:0;">@Model.Count orders</p>
+            </div>
+            <a href="/Admin/Dashboard" class="btn btn-outline" style="font-size:0.9rem;">
+                <i class="fa-solid fa-arrow-left me-1"></i>Dashboard
+            </a>
+        </div>
+
+        <div class="glass-card reveal" style="overflow:hidden;">
+            <div style="overflow-x:auto;">
+                <table class="neo-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Update</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model)
+                        {
+                            <tr>
+                                <td><span style="color:var(--accent);font-weight:700;">#@o.OrderID</span></td>
+                                <td style="font-weight:600;">@o.UserName</td>
+                                <td style="color:var(--text-secondary);">@o.OrderDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                <td style="font-weight:700;">$@o.TotalAmount.ToString("F2")</td>
+                                <td><span class="status-badge status-@o.Status.ToLower()">@o.Status</span></td>
+                                <td>
+                                    <select onchange="updateStatus(@o.OrderID, this.value)" class="status-select">
+                                        @{
+                                            var statuses = new[]{"Pending","Processing","Shipped","Delivered","Cancelled"};
+                                        }
+                                        @foreach (var s in statuses)
+                                        {
+                                            if (o.Status == s)
+                                            {
+                                                <option value="@s" selected="selected">@s</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@s">@s</option>
+                                            }
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+async function updateStatus(orderId, status) {
+    try {
+        const res = await fetch('/Admin/UpdateOrderStatus', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `orderId=${orderId}&status=${encodeURIComponent(status)}`
+        });
+        const data = await res.json();
+        if (data.success) showToast(`Order #${orderId} updated to ${status}`, 'success');
+    } catch (e) { showToast('Update failed', 'error'); }
+}
+</script>
+}

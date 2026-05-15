@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:3rem 1rem;">
+    <div class="slide-up">
+        <div style="font-size:6rem;margin-bottom:1rem;">🔒</div>
+        <div style="font-size:5rem;font-weight:900;background:linear-gradient(135deg,#ef4444,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-bottom:1rem;">403</div>
+        <h2 style="font-weight:800;margin-bottom:0.75rem;">Access Denied</h2>
+        <p style="color:var(--text-muted);max-width:400px;margin:0 auto 2rem;">
+            You don't have permission to access this page. Admin privileges are required.
+        </p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+            <a href="/" class="btn btn-primary ripple-btn" style="padding:0.85rem 2rem;">
+                <i class="fa-solid fa-house me-2"></i>Go Home
+            </a>
+            <a href="/Auth/Login" class="btn btn-outline" style="padding:0.85rem 2rem;">
+                <i class="fa-solid fa-right-to-bracket me-2"></i>Login as Admin
+            </a>
+        </div>
+    </div>
+</div>

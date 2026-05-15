@@ -1,0 +1,117 @@
+@model AIRecommendationSystem.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+    bool hasErrors = ViewData.ModelState.ErrorCount > 0;
+}
+
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:3rem 1rem;">
+    <div style="width:100%;max-width:480px;">
+        <div class="glass-card slide-up" style="padding:2.5rem;">
+            <div style="text-align:center;margin-bottom:2rem;">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem;">🚀</div>
+                <h2 style="font-weight:800;margin-bottom:0.5rem;">Create Account</h2>
+                <p style="color:var(--text-muted);">Join NeoShop AI and get personalized recommendations</p>
+            </div>
+
+            <form asp-action="Register" method="post" id="registerForm">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Full Name</label>
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-user"></i></span>
+                        <input asp-for="Name" class="form-control" placeholder="John Doe" data-val="false" />
+                    </div>
+                    @if (hasErrors) { <span asp-validation-for="Name" style="color:var(--danger);font-size:0.8rem;"></span> }
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-envelope"></i></span>
+                        <input asp-for="Email" class="form-control" placeholder="you@example.com" data-val="false" />
+                    </div>
+                    @if (hasErrors) { <span asp-validation-for="Email" style="color:var(--danger);font-size:0.8rem;"></span> }
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-lock"></i></span>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="Min 6 chars, upper+lower+number" id="pwInput" data-val="false" />
+                        <button type="button" onclick="togglePw('pwInput','eyeIcon1')" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+                            <i class="fa-solid fa-eye" id="eyeIcon1"></i>
+                        </button>
+                    </div>
+                    @if (hasErrors) { <span asp-validation-for="Password" style="color:var(--danger);font-size:0.8rem;"></span> }
+                    <!-- Password strength -->
+                    <div id="pwStrength" style="margin-top:0.5rem;display:none;">
+                        <div style="height:4px;border-radius:2px;background:var(--border-color);overflow:hidden;">
+                            <div id="pwStrengthBar" style="height:100%;width:0;transition:all 0.3s;border-radius:2px;"></div>
+                        </div>
+                        <span id="pwStrengthText" style="font-size:0.75rem;color:var(--text-muted);"></span>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label">Confirm Password</label>
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-lock"></i></span>
+                        <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Repeat password" id="cpInput" data-val="false" />
+                        <button type="button" onclick="togglePw('cpInput','eyeIcon2')" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+                            <i class="fa-solid fa-eye" id="eyeIcon2"></i>
+                        </button>
+                    </div>
+                    @if (hasErrors) { <span asp-validation-for="ConfirmPassword" style="color:var(--danger);font-size:0.8rem;"></span> }
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 ripple-btn" style="padding:0.85rem;font-size:1rem;">
+                    <i class="fa-solid fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:0.9rem;">
+                Already have an account?
+                <a asp-controller="Auth" asp-action="Login" style="color:var(--accent);font-weight:600;">Sign in</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function togglePw(inputId, iconId) {
+    const input = document.getElementById(inputId);
+    const icon = document.getElementById(iconId);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    icon.className = input.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+}
+
+document.getElementById('pwInput')?.addEventListener('input', function() {
+    const pw = this.value;
+    const wrap = document.getElementById('pwStrength');
+    const bar = document.getElementById('pwStrengthBar');
+    const text = document.getElementById('pwStrengthText');
+    if (!pw) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    let score = 0;
+    if (pw.length >= 6) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[a-z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    const levels = [
+        { w: '20%', c: '#ef4444', t: 'Very Weak' },
+        { w: '40%', c: '#f97316', t: 'Weak' },
+        { w: '60%', c: '#f59e0b', t: 'Fair' },
+        { w: '80%', c: '#10b981', t: 'Strong' },
+        { w: '100%', c: '#059669', t: 'Very Strong' }
+    ];
+    const l = levels[score - 1] || levels[0];
+    bar.style.width = l.w;
+    bar.style.background = l.c;
+    text.textContent = l.t;
+    text.style.color = l.c;
+});
+</script>
+}

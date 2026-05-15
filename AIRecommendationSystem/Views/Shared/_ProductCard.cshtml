@@ -1,0 +1,54 @@
+@model AIRecommendationSystem.Models.Product
+
+<div class="product-card">
+    <div class="product-img-wrap">
+        @if (!string.IsNullOrEmpty(Model.Badge))
+        {
+            var badgeClass = Model.Badge switch {
+                "New" => "badge-new",
+                "Trending" => "badge-trending",
+                "Sale" => "badge-sale",
+                _ => "badge-new"
+            };
+            <span class="product-badge @badgeClass">@Model.Badge</span>
+        }
+        <button class="wishlist-btn" onclick="toggleWishlist(@Model.ProductID, this)" title="Add to Wishlist">
+            <i class="fa-solid fa-heart"></i>
+        </button>
+        <a href="/Product/Detail/@Model.ProductID">
+            <img src="@(Model.ImageURL ?? "https://via.placeholder.com/400x300/1a1040/6366f1?text=Product")"
+                 alt="@Model.Name"
+                 loading="lazy"
+                 onerror="this.src='https://via.placeholder.com/400x300/1a1040/6366f1?text=Product'" />
+        </a>
+    </div>
+    <div class="product-body">
+        <div class="product-category">
+            <i class="fa-solid fa-tag me-1" style="font-size:0.7rem;"></i>@Model.Category
+        </div>
+        <a href="/Product/Detail/@Model.ProductID" style="text-decoration:none;">
+            <div class="product-name" title="@Model.Name">@Model.Name</div>
+        </a>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:0.75rem;">
+            <div>
+                <span class="product-price">$@Model.FinalPrice.ToString("F2")</span>
+                @if (Model.Discount > 0)
+                {
+                    <span class="product-price-original">$@Model.Price.ToString("F2")</span>
+                    <span style="background:rgba(239,68,68,0.15);color:#ef4444;border-radius:4px;padding:1px 6px;font-size:0.72rem;font-weight:700;margin-left:0.3rem;">-@Model.Discount%</span>
+                }
+            </div>
+            @if (!Model.IsInStock)
+            {
+                <span style="color:var(--danger);font-size:0.78rem;font-weight:600;">Out of Stock</span>
+            }
+        </div>
+        <button class="btn btn-primary w-100 ripple-btn mt-3"
+                style="font-size:0.85rem;padding:0.55rem;"
+                onclick="addToCart(@Model.ProductID, 1, this)"
+                @(Model.IsInStock ? "" : "disabled")>
+            <i class="fa-solid fa-bag-shopping me-1"></i>
+            @(Model.IsInStock ? "Add to Cart" : "Out of Stock")
+        </button>
+    </div>
+</div>

@@ -1,0 +1,141 @@
+@model AIRecommendationSystem.Models.ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var p = Model.Product;
+}
+
+<div style="padding:3rem 0;">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav style="margin-bottom:2rem;color:var(--text-muted);font-size:0.9rem;">
+            <a href="/" style="color:var(--text-muted);">Home</a>
+            <span class="mx-2">/</span>
+            <a href="/Product" style="color:var(--text-muted);">Shop</a>
+            <span class="mx-2">/</span>
+            <a href="/Product?category=@Uri.EscapeDataString(p.Category)" style="color:var(--text-muted);">@p.Category</a>
+            <span class="mx-2">/</span>
+            <span style="color:var(--text-primary);">@p.Name</span>
+        </nav>
+
+        <div class="row g-5">
+            <!-- ===== PRODUCT IMAGE ===== -->
+            <div class="col-lg-6">
+                <div class="glass-card" style="padding:0;overflow:hidden;position:relative;">
+                    @if (!string.IsNullOrEmpty(p.Badge))
+                    {
+                        var bc = p.Badge switch { "New" => "badge-new", "Trending" => "badge-trending", "Sale" => "badge-sale", _ => "badge-new" };
+                        <span class="product-badge @bc" style="top:20px;left:20px;font-size:0.85rem;padding:5px 14px;">@p.Badge</span>
+                    }
+                    <img id="mainProductImg"
+                         src="@(p.ImageURL ?? "https://via.placeholder.com/600x500/1a1040/6366f1?text=Product")"
+                         alt="@p.Name"
+                         style="width:100%;height:480px;object-fit:cover;transition:transform 0.5s ease;"
+                         onerror="this.src='https://via.placeholder.com/600x500/1a1040/6366f1?text=Product'"
+                         onmouseover="this.style.transform='scale(1.03)'"
+                         onmouseout="this.style.transform='scale(1)'" />
+                </div>
+            </div>
+
+            <!-- ===== PRODUCT INFO ===== -->
+            <div class="col-lg-6">
+                <div class="slide-up">
+                    <span style="display:inline-block;background:rgba(99,102,241,0.15);color:var(--accent);border:1px solid rgba(99,102,241,0.3);border-radius:50px;padding:3px 12px;font-size:0.8rem;font-weight:600;margin-bottom:1rem;">
+                        @p.Category
+                    </span>
+                    <h1 style="font-size:2rem;font-weight:800;margin-bottom:1rem;">@p.Name</h1>
+
+                    <!-- Price -->
+                    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+                        <span style="font-size:2.2rem;font-weight:900;color:var(--accent);">$@p.FinalPrice.ToString("F2")</span>
+                        @if (p.Discount > 0)
+                        {
+                            <span style="font-size:1.2rem;color:var(--text-muted);text-decoration:line-through;">$@p.Price.ToString("F2")</span>
+                            <span style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:4px 12px;font-weight:700;">
+                                Save @p.Discount%
+                            </span>
+                        }
+                    </div>
+
+                    <!-- Description -->
+                    <p style="color:var(--text-secondary);line-height:1.8;margin-bottom:2rem;">@p.Description</p>
+
+                    <!-- Stock -->
+                    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.5rem;">
+                        @if (p.IsInStock)
+                        {
+                            <span style="width:8px;height:8px;border-radius:50%;background:var(--success);display:inline-block;"></span>
+                            <span style="color:var(--success);font-weight:600;">In Stock</span>
+                            <span style="color:var(--text-muted);font-size:0.85rem;">(@p.Stock available)</span>
+                        }
+                        else
+                        {
+                            <span style="width:8px;height:8px;border-radius:50%;background:var(--danger);display:inline-block;"></span>
+                            <span style="color:var(--danger);font-weight:600;">Out of Stock</span>
+                        }
+                    </div>
+
+                    <!-- Quantity + Add to Cart -->
+                    <div style="display:flex;gap:1rem;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:0.5rem;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-sm);padding:0.4rem;">
+                            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                            <span id="qtyDisplay" style="font-weight:700;min-width:30px;text-align:center;">1</span>
+                            <button class="qty-btn" onclick="changeQty(1)">+</button>
+                        </div>
+                        <button class="btn btn-primary ripple-btn" style="flex:1;padding:0.75rem;"
+                                onclick="addToCart(@p.ProductID, parseInt(document.getElementById('qtyDisplay').textContent), this)"
+                                @(p.IsInStock ? "" : "disabled")>
+                            <i class="fa-solid fa-bag-shopping me-2"></i>
+                            @(p.IsInStock ? "Add to Cart" : "Out of Stock")
+                        </button>
+                        <button class="wishlist-btn" id="wishlistBtn"
+                                style="position:static;width:46px;height:46px;border-radius:var(--radius-sm);"
+                                onclick="toggleWishlist(@p.ProductID, this)"
+                                @(Model.IsInWishlist ? "class='wishlist-btn active'" : "")>
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+                    </div>
+
+                    <!-- Features -->
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                        @foreach (var (icon, text) in new[]{("fa-truck-fast","Free Shipping"),("fa-shield-halved","Secure Payment"),("fa-rotate-left","Easy Returns")})
+                        {
+                            <div style="display:flex;align-items:center;gap:0.4rem;color:var(--text-muted);font-size:0.82rem;">
+                                <i class="fa-solid @icon" style="color:var(--accent);"></i> @text
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SIMILAR PRODUCTS ===== -->
+        @if (Model.Recommended.Any())
+        {
+            <div style="margin-top:5rem;">
+                <div class="reveal">
+                    <h3 class="section-title">You Might Also Like</h3>
+                    <div class="section-divider"></div>
+                </div>
+                <div class="row g-4">
+                    @foreach (var rec in Model.Recommended)
+                    {
+                        <div class="col-6 col-md-3 reveal">
+                            @await Html.PartialAsync("_ProductCard", rec)
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let qty = 1;
+    const maxStock = @p.Stock;
+    function changeQty(delta) {
+        qty = Math.max(1, Math.min(maxStock, qty + delta));
+        document.getElementById('qtyDisplay').textContent = qty;
+    }
+</script>
+}

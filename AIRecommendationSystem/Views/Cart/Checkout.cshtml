@@ -1,0 +1,124 @@
+@model AIRecommendationSystem.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div style="padding:3rem 0;">
+    <div class="container">
+        <h2 style="font-weight:800;margin-bottom:2rem;"><i class="fa-solid fa-lock me-2 text-accent"></i>Secure Checkout</h2>
+
+        <form asp-controller="Order" asp-action="Place" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+            <div class="row g-4">
+                <!-- Shipping Info -->
+                <div class="col-lg-7">
+                    <div class="glass-card" style="padding:2rem;">
+                        <h5 style="font-weight:700;margin-bottom:1.5rem;"><i class="fa-solid fa-location-dot me-2 text-accent"></i>Shipping Information</h5>
+
+                        <div class="mb-3">
+                            <label asp-for="FullName" class="form-label">Full Name</label>
+                            <input asp-for="FullName" class="form-control" placeholder="John Doe" />
+                            <span asp-validation-for="FullName" style="color:var(--danger);font-size:0.8rem;"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Address" class="form-label">Street Address</label>
+                            <input asp-for="Address" class="form-control" placeholder="123 Main Street" />
+                            <span asp-validation-for="Address" style="color:var(--danger);font-size:0.8rem;"></span>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-7">
+                                <label asp-for="City" class="form-label">City</label>
+                                <input asp-for="City" class="form-control" placeholder="New York" />
+                                <span asp-validation-for="City" style="color:var(--danger);font-size:0.8rem;"></span>
+                            </div>
+                            <div class="col-5">
+                                <label asp-for="ZipCode" class="form-label">ZIP Code</label>
+                                <input asp-for="ZipCode" class="form-control" placeholder="10001" />
+                                <span asp-validation-for="ZipCode" style="color:var(--danger);font-size:0.8rem;"></span>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Phone" class="form-label">Phone Number</label>
+                            <input asp-for="Phone" class="form-control" placeholder="+1 (555) 000-0000" />
+                            <span asp-validation-for="Phone" style="color:var(--danger);font-size:0.8rem;"></span>
+                        </div>
+
+                        <h5 style="font-weight:700;margin:2rem 0 1.5rem;"><i class="fa-solid fa-credit-card me-2 text-accent"></i>Payment (Demo)</h5>
+                        <div class="mb-3">
+                            <label class="form-label">Card Number</label>
+                            <input type="text" class="form-control" placeholder="4242 4242 4242 4242" maxlength="19" oninput="formatCard(this)" />
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <label class="form-label">Expiry</label>
+                                <input type="text" class="form-control" placeholder="MM/YY" maxlength="5" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-control" placeholder="123" maxlength="3" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="col-lg-5">
+                    <div class="glass-card" style="padding:1.5rem;position:sticky;top:90px;">
+                        <h5 style="font-weight:700;margin-bottom:1.5rem;">Order Summary</h5>
+                        <div style="max-height:300px;overflow-y:auto;margin-bottom:1rem;">
+                            @foreach (var item in Model.Cart.Items)
+                            {
+                                <div style="display:flex;gap:0.75rem;align-items:center;padding:0.75rem 0;border-bottom:1px solid var(--border-color);">
+                                    <img src="@(item.ImageURL ?? "https://via.placeholder.com/60/1a1040/6366f1?text=P")"
+                                         style="width:50px;height:50px;border-radius:8px;object-fit:cover;flex-shrink:0;"
+                                         onerror="this.src='https://via.placeholder.com/60/1a1040/6366f1?text=P'" />
+                                    <div style="flex:1;min-width:0;">
+                                        <div style="font-size:0.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@item.Name</div>
+                                        <div style="color:var(--text-muted);font-size:0.78rem;">Qty: @item.Quantity</div>
+                                    </div>
+                                    <div style="font-weight:700;font-size:0.9rem;">$@item.Subtotal.ToString("F2")</div>
+                                </div>
+                            }
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="color:var(--text-secondary);">Subtotal</span>
+                            <span style="font-weight:600;">$@Model.Cart.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="color:var(--text-secondary);">Tax (8%)</span>
+                            <span style="font-weight:600;">$@Model.Cart.Tax.ToString("F2")</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                            <span style="color:var(--text-secondary);">Shipping</span>
+                            <span style="color:var(--success);font-weight:600;">Free</span>
+                        </div>
+                        <div style="border-top:1px solid var(--border-color);padding-top:1rem;margin-top:0.5rem;display:flex;justify-content:space-between;margin-bottom:1.5rem;">
+                            <span style="font-weight:700;font-size:1.1rem;">Total</span>
+                            <span style="font-weight:800;font-size:1.3rem;color:var(--accent);">$@Model.Cart.Total.ToString("F2")</span>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 ripple-btn" style="padding:0.9rem;font-size:1rem;" id="placeOrderBtn">
+                            <i class="fa-solid fa-check-circle me-2"></i>Place Order
+                        </button>
+                        <p style="text-align:center;color:var(--text-muted);font-size:0.78rem;margin-top:1rem;">
+                            <i class="fa-solid fa-shield-halved me-1"></i>Secured by 256-bit SSL encryption
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function formatCard(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,16);
+    input.value = v.replace(/(.{4})/g,'$1 ').trim();
+}
+document.getElementById('checkoutForm')?.addEventListener('submit', function() {
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:0.5rem;"></span>Processing...';
+});
+</script>
+}

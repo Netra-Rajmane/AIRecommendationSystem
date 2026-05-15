@@ -1,0 +1,165 @@
+﻿@model AIRecommendationSystem.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Smart Shopping Powered by AI";
+}
+
+<!-- ===== HERO ===== -->
+<section class="hero-section">
+    <div class="container" style="position:relative;z-index:1;">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="slide-up">
+                    <span style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);border-radius:50px;padding:0.4rem 1rem;font-size:0.85rem;color:var(--accent);margin-bottom:1.5rem;">
+                        <i class="fa-solid fa-sparkles"></i> AI-Powered Recommendations
+                    </span>
+                    <h1 class="hero-title">Smart Shopping<br>Powered by AI</h1>
+                    <p class="hero-subtitle">Discover products tailored to your taste. Our AI learns your preferences and curates the perfect shopping experience.</p>
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                        <a href="/Product" class="btn btn-primary ripple-btn" style="padding:0.85rem 2rem;font-size:1rem;">
+                            <i class="fa-solid fa-store me-2"></i>Shop Now
+                        </a>
+                        <a href="/Auth/Register" class="btn btn-outline ripple-btn" style="padding:0.85rem 2rem;font-size:1rem;">
+                            <i class="fa-solid fa-user-plus me-2"></i>Get Started Free
+                        </a>
+                    </div>
+                    <div style="display:flex;gap:2rem;margin-top:2.5rem;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:1.5rem;font-weight:800;color:var(--text-primary);">10K+</div>
+                            <div style="font-size:0.85rem;color:var(--text-muted);">Products</div>
+                        </div>
+                        <div>
+                            <div style="font-size:1.5rem;font-weight:800;color:var(--text-primary);">50K+</div>
+                            <div style="font-size:0.85rem;color:var(--text-muted);">Happy Customers</div>
+                        </div>
+                        <div>
+                            <div style="font-size:1.5rem;font-weight:800;color:var(--text-primary);">99%</div>
+                            <div style="font-size:0.85rem;color:var(--text-muted);">Satisfaction</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="slide-up-delay-2" style="position:relative;padding:2rem;">
+                    <!-- Floating product cards decoration -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+                        @foreach (var p in Model.NewArrivals.Take(4))
+                        {
+                            <div class="glass-card" style="padding:1rem;animation:float @(new Random().Next(3,6))s ease-in-out infinite;">
+                                <img src="@p.ImageURL" alt="@p.Name" style="width:100%;height:100px;object-fit:cover;border-radius:8px;margin-bottom:0.5rem;" onerror="this.src='https://via.placeholder.com/200x100/1a1040/6366f1?text=Product'">
+                                <div style="font-size:0.8rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@p.Name</div>
+                                <div style="color:var(--accent);font-weight:700;font-size:0.9rem;">$@p.FinalPrice.ToString("F2")</div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section style="padding:5rem 0;">
+    <div class="container">
+        <div class="reveal">
+            <h2 class="section-title">Shop by Category</h2>
+            <div class="section-divider"></div>
+        </div>
+        <div class="row g-3 reveal">
+        @foreach (var cat in Model.Categories)
+        {
+            string catIcon = "fa-tag";
+            string catColor = "#6366f1";
+            if (cat == "Electronics") { catIcon = "fa-microchip"; catColor = "#6366f1"; }
+            else if (cat == "Fashion") { catIcon = "fa-shirt"; catColor = "#ec4899"; }
+            else if (cat == "Books") { catIcon = "fa-book-open"; catColor = "#f59e0b"; }
+            else if (cat == "Home & Living") { catIcon = "fa-house"; catColor = "#10b981"; }
+            else if (cat == "Sports") { catIcon = "fa-dumbbell"; catColor = "#3b82f6"; }
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="/Product?category=@Uri.EscapeDataString(cat)" style="text-decoration:none;">
+                    <div class="category-card">
+                        <div class="category-icon" style="color:@catColor;">
+                            <i class="fa-solid @catIcon"></i>
+                        </div>
+                        <div class="category-name">@cat</div>
+                    </div>
+                </a>
+            </div>
+        }
+        </div>
+    </div>
+</section>
+
+<!-- ===== TRENDING PRODUCTS ===== -->
+<section style="padding:2rem 0 5rem;">
+    <div class="container">
+        <div class="reveal" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <h2 class="section-title">🔥 Trending Now</h2>
+                <div class="section-divider"></div>
+                <p class="section-subtitle" style="margin-bottom:0;">Most popular products this week</p>
+            </div>
+            <a href="/Product" class="btn btn-outline" style="font-size:0.9rem;">View All <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var product in Model.TrendingProducts)
+            {
+                <div class="col-6 col-md-4 col-lg-3 reveal">
+                    @await Html.PartialAsync("_ProductCard", product)
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== AI RECOMMENDATIONS ===== -->
+<section style="padding:5rem 0;background:linear-gradient(180deg,transparent,rgba(99,102,241,0.05),transparent);">
+    <div class="container">
+        <div class="reveal" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <span style="display:inline-flex;align-items:center;gap:0.5rem;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);border-radius:50px;padding:0.3rem 0.8rem;font-size:0.8rem;color:var(--accent);margin-bottom:0.75rem;">
+                    <i class="fa-solid fa-brain"></i> AI Powered
+                </span>
+                <h2 class="section-title">✨ Recommended for You</h2>
+                <div class="section-divider"></div>
+                <p class="section-subtitle" style="margin-bottom:0;">
+                    @if (Context.Session.GetInt32("UserID").HasValue)
+                    { <text>Based on your purchase history</text> }
+                    else
+                    { <text>Top picks from our community — <a href="/Auth/Login">login</a> for personalized picks</text> }
+                </p>
+            </div>
+            <a href="/Product" class="btn btn-outline" style="font-size:0.9rem;">Explore All <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var product in Model.RecommendedProducts)
+            {
+                <div class="col-6 col-md-4 col-lg-4 reveal">
+                    @await Html.PartialAsync("_ProductCard", product)
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ===== FEATURES STRIP ===== -->
+<section style="padding:4rem 0;">
+    <div class="container">
+        <div class="row g-4">
+            @foreach (var (icon, title, desc) in new[]{
+                ("fa-truck-fast","Free Shipping","On orders over $50"),
+                ("fa-shield-halved","Secure Payment","256-bit SSL encryption"),
+                ("fa-rotate-left","Easy Returns","30-day return policy"),
+                ("fa-headset","24/7 Support","Always here to help")
+            })
+            {
+                <div class="col-6 col-md-3 reveal">
+                    <div class="glass-card" style="padding:1.5rem;text-align:center;">
+                        <i class="fa-solid @icon" style="font-size:1.8rem;color:var(--accent);margin-bottom:0.75rem;display:block;"></i>
+                        <div style="font-weight:700;margin-bottom:0.25rem;">@title</div>
+                        <div style="color:var(--text-muted);font-size:0.85rem;">@desc</div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,108 @@
+@model AIRecommendationSystem.Models.ProductListViewModel
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<div style="padding:3rem 0;">
+    <div class="container">
+        <div class="row g-4">
+            <!-- ===== SIDEBAR FILTERS ===== -->
+            <div class="col-lg-3">
+                <div class="glass-card" style="padding:1.5rem;position:sticky;top:90px;">
+                    <h5 style="font-weight:700;margin-bottom:1.5rem;"><i class="fa-solid fa-sliders me-2 text-accent"></i>Filters</h5>
+
+                    <form method="get" id="filterForm">
+                        <!-- Search -->
+                        <div class="mb-4">
+                            <label class="form-label">Search</label>
+                            <div class="search-wrap">
+                                <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" name="q" class="form-control" placeholder="Search products..."
+                                       value="@Model.SearchQuery" />
+                            </div>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-4">
+                            <label class="form-label">Category</label>
+                            <div style="display:flex;flex-direction:column;gap:0.5rem;">
+                                <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;color:var(--text-secondary);">
+                                    <input type="radio" name="category" value="" @(string.IsNullOrEmpty(Model.SelectedCategory) ? "checked" : "")
+                                           style="accent-color:var(--accent);" onchange="this.form.submit()"> All Categories
+                                </label>
+                                @foreach (var cat in Model.Categories)
+                                {
+                                    <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;color:var(--text-secondary);">
+                                        <input type="radio" name="category" value="@cat"
+                                               @(Model.SelectedCategory == cat ? "checked" : "")
+                                               style="accent-color:var(--accent);" onchange="this.form.submit()"> @cat
+                                    </label>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-4">
+                            <label class="form-label">Price Range</label>
+                            <div style="display:flex;gap:0.5rem;align-items:center;">
+                                <input type="number" name="minPrice" class="form-control" placeholder="Min"
+                                       value="@Model.MinPrice" style="width:80px;padding:0.5rem!important;" />
+                                <span style="color:var(--text-muted);">—</span>
+                                <input type="number" name="maxPrice" class="form-control" placeholder="Max"
+                                       value="@Model.MaxPrice" style="width:80px;padding:0.5rem!important;" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 ripple-btn">
+                            <i class="fa-solid fa-filter me-1"></i>Apply Filters
+                        </button>
+                        @if (!string.IsNullOrEmpty(Model.SearchQuery) || !string.IsNullOrEmpty(Model.SelectedCategory) || Model.MinPrice.HasValue || Model.MaxPrice.HasValue)
+                        {
+                            <a href="/Product" class="btn btn-outline w-100 mt-2" style="font-size:0.85rem;">
+                                <i class="fa-solid fa-xmark me-1"></i>Clear Filters
+                            </a>
+                        }
+                    </form>
+                </div>
+            </div>
+
+            <!-- ===== PRODUCT GRID ===== -->
+            <div class="col-lg-9">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem;">
+                    <div>
+                        <h4 style="font-weight:700;margin:0;">
+                            @if (!string.IsNullOrEmpty(Model.SelectedCategory))
+                            { <text>@Model.SelectedCategory</text> }
+                            else if (!string.IsNullOrEmpty(Model.SearchQuery))
+                            { <text>Results for "@Model.SearchQuery"</text> }
+                            else
+                            { <text>All Products</text> }
+                        </h4>
+                        <p style="color:var(--text-muted);font-size:0.9rem;margin:0;">@Model.Products.Count product(s) found</p>
+                    </div>
+                </div>
+
+                @if (!Model.Products.Any())
+                {
+                    <div style="text-align:center;padding:5rem 2rem;color:var(--text-muted);">
+                        <i class="fa-solid fa-box-open" style="font-size:4rem;opacity:0.3;display:block;margin-bottom:1rem;"></i>
+                        <h5>No products found</h5>
+                        <p>Try adjusting your filters or search query.</p>
+                        <a href="/Product" class="btn btn-primary mt-2">Browse All Products</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-4">
+                        @foreach (var product in Model.Products)
+                        {
+                            <div class="col-6 col-md-4 reveal">
+                                @await Html.PartialAsync("_ProductCard", product)
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

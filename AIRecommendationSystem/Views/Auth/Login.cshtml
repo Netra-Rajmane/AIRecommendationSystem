@@ -1,0 +1,83 @@
+@model AIRecommendationSystem.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    bool hasErrors = ViewData.ModelState.ErrorCount > 0;
+}
+
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:3rem 1rem;">
+    <div style="width:100%;max-width:440px;">
+        <div class="glass-card slide-up" style="padding:2.5rem;">
+            <div style="text-align:center;margin-bottom:2rem;">
+                <div style="font-size:2.5rem;margin-bottom:0.5rem;">⚡</div>
+                <h2 style="font-weight:800;margin-bottom:0.5rem;">Welcome Back</h2>
+                <p style="color:var(--text-muted);">Sign in to your NeoShop AI account</p>
+            </div>
+
+            @if (hasErrors)
+            {
+                <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.5rem;color:#ef4444;font-size:0.9rem;">
+                    <i class="fa-solid fa-circle-exclamation me-2"></i>
+                    @Html.ValidationSummary(false, "", new { @class = "" })
+                </div>
+            }
+
+            <form asp-action="Login" method="post" id="loginForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-envelope"></i></span>
+                        <input asp-for="Email" class="form-control" placeholder="you@example.com"
+                               data-val="false" />
+                    </div>
+                    @if (hasErrors) { <span asp-validation-for="Email" style="color:var(--danger);font-size:0.8rem;"></span> }
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Password" class="form-label">Password</label>
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-lock"></i></span>
+                        <input asp-for="Password" type="password" class="form-control" placeholder="••••••••"
+                               id="passwordInput" data-val="false" />
+                        <button type="button" onclick="togglePassword()" style="position:absolute;right:1rem;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    @if (hasErrors) { <span asp-validation-for="Password" style="color:var(--danger);font-size:0.8rem;"></span> }
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 ripple-btn" style="padding:0.85rem;font-size:1rem;">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+                </button>
+            </form>
+
+            <div style="text-align:center;margin-top:1.5rem;color:var(--text-muted);font-size:0.9rem;">
+                Don't have an account?
+                <a asp-controller="Auth" asp-action="Register" style="color:var(--accent);font-weight:600;">Create one free</a>
+            </div>
+
+            <!-- Demo credentials -->
+            <div style="margin-top:1.5rem;padding:1rem;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:var(--radius-sm);font-size:0.82rem;color:var(--text-secondary);">
+                <strong style="color:var(--accent);">Demo Admin:</strong> admin@neoshop.com / Admin@123
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function togglePassword() {
+    const input = document.getElementById('passwordInput');
+    const icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+    }
+}
+</script>
+}

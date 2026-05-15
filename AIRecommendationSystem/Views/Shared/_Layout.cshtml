@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")NeoShop AI</title>
+    <!-- Apply saved theme immediately to prevent flash -->
+    <script>
+        (function(){
+            var t = localStorage.getItem('neoshop-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <!-- Auth state for JS -->
+    @if (Context.Session.GetInt32("UserID").HasValue)
+    {
+        <meta name="user-logged-in" content="true" />
+    }
+    else
+    {
+        <meta name="user-logged-in" content="false" />
+    }
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="fade-in">
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <i class="fa-solid fa-bolt me-1"></i>NeoShop AI
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                    style="border:1px solid rgba(255,255,255,0.1);background:transparent;color:var(--text-primary);padding:0.4rem 0.7rem;border-radius:8px;">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <!-- Search Bar -->
+                <div class="mx-auto" style="width:380px;max-width:100%;">
+                    <div class="search-wrap">
+                        <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" id="navSearch" class="form-control" placeholder="Search products..."
+                               autocomplete="off" style="border-radius:50px!important;padding-left:3rem!important;" />
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                    </div>
+                </div>
+                <ul class="navbar-nav ms-auto align-items-center gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Product" asp-action="Index">
+                            <i class="fa-solid fa-store me-1"></i>Shop
+                        </a>
+                    </li>
+                    @if (Context.Session.GetString("UserRole") == "Admin")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">
+                                <i class="fa-solid fa-gauge me-1"></i>Admin
+                            </a>
+                        </li>
+                    }
+                    @if (Context.Session.GetInt32("UserID").HasValue)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" id="userNavLink" asp-controller="User" asp-action="Dashboard">
+                                <i class="fa-solid fa-user me-1"></i>@Context.Session.GetString("UserName")
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form asp-controller="Auth" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="nav-link btn" style="background:none;border:none;cursor:pointer;">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Auth" asp-action="Login">
+                                <i class="fa-solid fa-right-to-bracket me-1"></i>Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-primary" asp-controller="Auth" asp-action="Register" style="padding:0.5rem 1.2rem;font-size:0.9rem;">
+                                Sign Up
+                            </a>
+                        </li>
+                    }
+                    <!-- Cart Icon -->
+                    <li class="nav-item">
+                        <button id="cartToggle" class="nav-link btn" style="background:none;border:none;cursor:pointer;position:relative;">
+                            <i class="fa-solid fa-bag-shopping" style="font-size:1.1rem;"></i>
+                            <span id="cartBadge" class="cart-count-badge" style="
+                                position:absolute;top:-4px;right:-4px;
+                                background:var(--accent);color:#fff;
+                                border-radius:50%;width:18px;height:18px;
+                                font-size:0.65rem;font-weight:700;
+                                display:flex;align-items:center;justify-content:center;
+                                display:none;">0</span>
+                        </button>
+                    </li>
+                    <!-- Theme Switcher -->
+                    <li class="nav-item" style="position:relative;">
+                        <button id="themeToggle" class="nav-link btn" title="Change Theme"
+                                style="background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:0.4rem;">
+                            <i class="fa-solid fa-palette" style="font-size:1rem;"></i>
+                        </button>
+                        <div id="themePanel" class="theme-panel">
+                            <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.75rem;">Choose Theme</div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                                <button class="theme-btn" data-theme="dark" title="Dark">
+                                    <span class="theme-swatch" style="background:linear-gradient(135deg,#0B1220,#1a1040);"></span>
+                                    <span>Dark</span>
+                                </button>
+                                <button class="theme-btn" data-theme="light" title="Light">
+                                    <span class="theme-swatch" style="background:linear-gradient(135deg,#f8fafc,#e2e8f0);"></span>
+                                    <span>Light</span>
+                                </button>
+                                <button class="theme-btn" data-theme="ocean" title="Ocean">
+                                    <span class="theme-swatch" style="background:linear-gradient(135deg,#0a1628,#0d3b6e);"></span>
+                                    <span>Ocean</span>
+                                </button>
+                                <button class="theme-btn" data-theme="purple" title="Purple">
+                                    <span class="theme-swatch" style="background:linear-gradient(135deg,#1a0a2e,#2d1b69);"></span>
+                                    <span>Purple</span>
+                                </button>
+                                <button class="theme-btn" data-theme="forest" title="Forest">
+                                    <span class="theme-swatch" style="background:linear-gradient(135deg,#0a1f0a,#1a3a1a);"></span>
+                                    <span>Forest</span>
+                                </button>
+                                <button class="theme-btn" data-theme="sunset" title="Sunset">
+                                    <span class="theme-swatch" style="background:linear-gradient(135deg,#1a0a0a,#3a1a0a);"></span>
+                                    <span>Sunset</span>
+                                </button>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== CART DRAWER ===== -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-drawer-header">
+            <h5 style="font-weight:700;margin:0;"><i class="fa-solid fa-bag-shopping me-2 text-accent"></i>Your Cart</h5>
+            <button id="cartClose" style="background:none;border:none;color:var(--text-secondary);font-size:1.2rem;cursor:pointer;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="cart-drawer-body" id="cartDrawerBody">
+            <div style="text-align:center;padding:3rem 1rem;color:var(--text-muted);">
+                <i class="fa-solid fa-bag-shopping" style="font-size:3rem;margin-bottom:1rem;opacity:0.3;"></i>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        <div class="cart-drawer-footer" id="cartDrawerFooter" style="display:none;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+                <span style="color:var(--text-secondary);">Subtotal</span>
+                <span id="drawerSubtotal" style="font-weight:600;">$0.00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:1rem;">
+                <span style="color:var(--text-secondary);">Tax (8%)</span>
+                <span id="drawerTax" style="font-weight:600;">$0.00</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:1.5rem;padding-top:0.75rem;border-top:1px solid var(--border-color);">
+                <span style="font-weight:700;font-size:1.1rem;">Total</span>
+                <span id="drawerTotal" style="font-weight:800;font-size:1.1rem;color:var(--accent);">$0.00</span>
+            </div>
+            <a href="/Cart/Checkout" class="btn btn-primary w-100 ripple-btn" style="text-align:center;display:block;">
+                <i class="fa-solid fa-lock me-2"></i>Checkout
+            </a>
+            <a href="/Cart" class="btn btn-outline w-100 mt-2" style="text-align:center;display:block;">View Full Cart</a>
+        </div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="footer-brand mb-2"><i class="fa-solid fa-bolt me-1"></i>NeoShop AI</div>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;max-width:280px;">
+                        Smart shopping powered by AI. Discover products tailored just for you.
+                    </p>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 style="font-weight:700;margin-bottom:1rem;">Shop</h6>
+                    <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:0.5rem;">
+                        <li><a href="/Product" style="color:var(--text-secondary);font-size:0.9rem;">All Products</a></li>
+                        <li><a href="/Product?category=Electronics" style="color:var(--text-secondary);font-size:0.9rem;">Electronics</a></li>
+                        <li><a href="/Product?category=Fashion" style="color:var(--text-secondary);font-size:0.9rem;">Fashion</a></li>
+                        <li><a href="/Product?category=Books" style="color:var(--text-secondary);font-size:0.9rem;">Books</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 style="font-weight:700;margin-bottom:1rem;">Account</h6>
+                    <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:0.5rem;">
+                        <li><a href="/Auth/Login" style="color:var(--text-secondary);font-size:0.9rem;">Login</a></li>
+                        <li><a href="/Auth/Register" style="color:var(--text-secondary);font-size:0.9rem;">Register</a></li>
+                        <li><a href="/User/Dashboard" style="color:var(--text-secondary);font-size:0.9rem;">Dashboard</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 style="font-weight:700;margin-bottom:1rem;">Stay Updated</h6>
+                    <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:1rem;">Get AI-powered recommendations in your inbox.</p>
+                    <div style="display:flex;gap:0.5rem;">
+                        <input type="email" class="form-control" placeholder="your@email.com" style="flex:1;" />
+                        <button class="btn btn-primary" style="white-space:nowrap;"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div style="border-top:1px solid var(--border-color);margin-top:2rem;padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+                <p style="color:var(--text-muted);font-size:0.85rem;margin:0;">© 2026 NeoShop AI. All rights reserved.</p>
+                <div style="display:flex;gap:1rem;">
+                    <a href="#" style="color:var(--text-muted);font-size:1.1rem;"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#" style="color:var(--text-muted);font-size:1.1rem;"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" style="color:var(--text-muted);font-size:1.1rem;"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @if (TempData["Toast"] != null)
+    {
+        <script>showToast('@TempData["Toast"]', 'success');</script>
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,93 @@
+@model List<AIRecommendationSystem.Models.Product>
+@{
+    ViewData["Title"] = "Manage Products";
+}
+
+<div style="padding:3rem 0;">
+    <div class="container">
+        <div class="reveal" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+            <div>
+                <h2 style="font-weight:800;margin:0;"><i class="fa-solid fa-box me-2 text-accent"></i>Products</h2>
+                <p style="color:var(--text-muted);margin:0;">@Model.Count total products</p>
+            </div>
+            <div style="display:flex;gap:0.75rem;">
+                <a href="/Admin/Dashboard" class="btn btn-outline" style="font-size:0.9rem;">
+                    <i class="fa-solid fa-arrow-left me-1"></i>Dashboard
+                </a>
+                <a href="/Admin/CreateProduct" class="btn btn-primary ripple-btn" style="font-size:0.9rem;">
+                    <i class="fa-solid fa-plus me-1"></i>Add Product
+                </a>
+            </div>
+        </div>
+
+        <div class="glass-card reveal" style="overflow:hidden;">
+            <div style="overflow-x:auto;">
+                <table class="neo-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Badge</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display:flex;align-items:center;gap:0.75rem;">
+                                        <img src="@(p.ImageURL ?? "https://via.placeholder.com/50/1a1040/6366f1?text=P")"
+                                             style="width:45px;height:45px;border-radius:8px;object-fit:cover;flex-shrink:0;"
+                                             onerror="this.src='https://via.placeholder.com/50/1a1040/6366f1?text=P'" />
+                                        <div>
+                                            <div style="font-weight:600;font-size:0.9rem;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@p.Name</div>
+                                            <div style="color:var(--text-muted);font-size:0.78rem;">#@p.ProductID</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span style="background:rgba(99,102,241,0.15);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:0.8rem;">@p.Category</span></td>
+                                <td>
+                                    <div style="font-weight:700;">$@p.FinalPrice.ToString("F2")</div>
+                                    @if (p.Discount > 0)
+                                    {
+                                        <div style="color:var(--text-muted);font-size:0.78rem;text-decoration:line-through;">$@p.Price.ToString("F2")</div>
+                                    }
+                                </td>
+                                <td>
+                                    <span style="color:@(p.Stock > 10 ? "var(--success)" : p.Stock > 0 ? "var(--warning)" : "var(--danger)");font-weight:600;">
+                                        @p.Stock
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(p.Badge))
+                                    {
+                                        var bc = p.Badge switch { "New" => "badge-new", "Trending" => "badge-trending", "Sale" => "badge-sale", _ => "badge-new" };
+                                        <span class="product-badge @bc" style="position:static;display:inline-block;">@p.Badge</span>
+                                    }
+                                    else { <span style="color:var(--text-muted);">—</span> }
+                                </td>
+                                <td>
+                                    <div style="display:flex;gap:0.5rem;">
+                                        <a href="/Admin/EditProduct/@p.ProductID" class="btn btn-outline" style="padding:0.35rem 0.75rem;font-size:0.8rem;">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
+                                        <form asp-action="DeleteProduct" method="post" onsubmit="return confirm('Delete this product?')">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@p.ProductID" />
+                                            <button type="submit" class="btn-danger-sm">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
